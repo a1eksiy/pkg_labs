@@ -4,7 +4,7 @@ from time import perf_counter
 from raster_algorithms import step_line, dda_line, bresenham_line, bresenham_circle
 
 
-def run_benchmark(line_count=300, circle_count=120):
+def run_benchmark(line_count=300, circle_count=150):
     generator = random.Random(42)
     lines = []
     for _ in range(line_count):

@@ -75,22 +75,28 @@ class MainWindow(QMainWindow):
         result_layout.addWidget(self.algorithm_description)
         panel.addWidget(result_box)
 
-        benchmark_box = QGroupBox("Сравнение времени")
+        benchmark_box = QGroupBox("Стресс-тест и сравнение времени")
         benchmark_layout = QVBoxLayout(benchmark_box)
+
+        benchmark_form = QFormLayout()
+
+        self.line_count = self.make_spin(1, 1_000_000, 300)
+        self.circle_count = self.make_spin(1, 1_000_000, 150)
+
+        benchmark_form.addRow("Количество линий:", self.line_count)
+        benchmark_form.addRow("Количество окружностей:", self.circle_count)
+
+        benchmark_layout.addLayout(benchmark_form)
+
         self.benchmark_button = QPushButton("Запустить измерение")
-        self.benchmark_label = QLabel("Линии: 300 примитивов. Окружности: 120 примитивов.")
+        self.benchmark_label = QLabel("")
         self.benchmark_label.setWordWrap(True)
+
         benchmark_layout.addWidget(self.benchmark_button)
         benchmark_layout.addWidget(self.benchmark_label)
+
         panel.addWidget(benchmark_box)
 
-        hint = QLabel(
-            "Ось X направлена вправо, ось Y — вверх. "
-            "Целочисленная координата (x, y) задаёт центр отдельной клетки сетки. "
-            "Алгоритм формирует набор дискретных пикселей, после чего поле отображает их."
-        )
-        hint.setWordWrap(True)
-        panel.addWidget(hint)
         panel.addStretch(1)
 
         self.canvas = RasterCanvas()
@@ -101,6 +107,11 @@ class MainWindow(QMainWindow):
         self.clear_button.clicked.connect(self.clear)
         self.scale.currentTextChanged.connect(self.change_scale)
         self.benchmark_button.clicked.connect(self.measure_algorithms)
+
+        self.line_count.valueChanged.connect(self.update_benchmark_description)
+        self.circle_count.valueChanged.connect(self.update_benchmark_description)
+
+        self.update_benchmark_description()
 
         self.update_mode()
         self.draw()
@@ -158,11 +169,25 @@ class MainWindow(QMainWindow):
     def change_scale(self, value):
         self.canvas.set_cell_size(int(value))
 
+    def update_benchmark_description(self):
+        line_count = f"{self.line_count.value():,}".replace(",", " ")
+        circle_count = f"{self.circle_count.value():,}".replace(",", " ")
+
+        self.benchmark_label.setText(
+            f"Будет обработано: {line_count} линий и {circle_count} окружностей."
+        )
+    
+
     def measure_algorithms(self):
         self.benchmark_button.setEnabled(False)
         QApplication.processEvents()
         try:
-            results = run_benchmark()
+            line_count = self.line_count.value()
+            circle_count = self.circle_count.value()
+
+            results = run_benchmark(line_count, circle_count)
+
+
             lines = [
                 f"Среднее время на одну линию ({results['line_count']} линий):",
                 f"Пошаговый: {results['Пошаговый']:.2f} мкс",
