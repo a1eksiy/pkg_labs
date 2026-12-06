@@ -6,8 +6,10 @@ app = fastapi.FastAPI()
 
 
 
+
 @app.post("/liang_barski")
 def calculate_liang_barksi(segment : Segment, polygon : RegularPoligon):
+   
     return liang_barski(segment, polygon)
 
 

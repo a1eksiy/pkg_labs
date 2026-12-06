@@ -29,8 +29,8 @@ class Segment(BaseModel):
         return ((self.start is None) and (self.end is None))
 
     def __mul__(self, other : "Segment") -> int:
-        if self.is_empty: raise ValueError("Can't nultiply empty vectors.")
-        if other.is_empty: raise ValueError("Can't nultiply empty vectors.")
+        if self.is_empty(): raise ValueError("Can't nultiply empty vectors.")
+        if other.is_empty(): raise ValueError("Can't nultiply empty vectors.")
 
         v1 = (self.end.x - self.start.x, self.end.y - self.start.y)
         v2 = (other.end.x - other.start.x, other.end.y - other.start.y)
@@ -53,9 +53,10 @@ class ConvexPolygon(BaseModel):
 
     @model_validator(mode = "after")
     def is_convex(self):
-        for i in range(len(self.sides - 1)):
+        for i in range(len(self.sides) - 1):
             if(self.sides[i] * self.sides[i + 1] < 0):
                 raise ValueError("Polygon must be convex!")
+        return self
 
     @model_validator(mode = "after")
     def is_connected(self):
@@ -63,4 +64,4 @@ class ConvexPolygon(BaseModel):
         last = self.sides[ len(self.sides) - 1]
 
         if(first.start != last.end): raise ValueError("Poligon start / end arent connected!")
-        
+        return self

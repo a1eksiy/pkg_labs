@@ -1,1 +1,2 @@
 fastapi
+PySide6>=6.6
