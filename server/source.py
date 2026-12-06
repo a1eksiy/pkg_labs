@@ -1,6 +1,6 @@
 import fastapi
-from algorithms import liang_barski, kirus_bek
-from objects import Segment, ConvexPolygon, RegularPoligon
+from .algorithms import liang_barski, kirus_bek
+from .objects import Segment, ConvexPolygon, RegularPoligon
 
 app = fastapi.FastAPI()
 

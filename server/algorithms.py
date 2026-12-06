@@ -1,4 +1,4 @@
-from objects import Point, Pair, Segment, RegularPoligon, ConvexPolygon
+from .objects import Point, Pair, Segment, RegularPoligon, ConvexPolygon
 
 
 

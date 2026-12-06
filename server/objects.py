@@ -57,7 +57,7 @@ class ConvexPolygon(BaseModel):
             if(self.sides[i] * self.sides[i + 1] < 0):
                 raise ValueError("Polygon must be convex!")
 
-    @model_validator
+    @model_validator(mode = "after")
     def is_connected(self):
         first = self.sides[0]
         last = self.sides[ len(self.sides) - 1]
